@@ -572,8 +572,8 @@ describe("Intake Forms", () => {
 
 // 6. Metrics
 describe("Clinic Metrics", () => {
-  it("should have exactly 7 healthcare metrics", () => {
-    expect(metrics).toHaveLength(7);
+  it("should have exactly 8 healthcare metrics", () => {
+    expect(metrics).toHaveLength(8);
   });
 
   it("active patients metric should be above 2000", () => {
@@ -637,6 +637,40 @@ describe("Clinic Metrics", () => {
     const computedChange = ((latest.value - prior.value) / prior.value) * 100;
     expect(computedChange).toBeCloseTo(editRateMetric!.change, 1);
     expect(editRateMetric!.trend).toBe("down");
+  });
+
+  it("documentation time saved should be present and show steady adoption growth", () => {
+    const timeSavedMetric = metrics.find(
+      (m: HealthcareMetric) => m.label === "Documentation Time Saved"
+    );
+    expect(timeSavedMetric).toBeDefined();
+    expect(timeSavedMetric!.value).toBeGreaterThan(100);
+    expect(timeSavedMetric!.unit).toBe("hours/month");
+    expect(timeSavedMetric!.period).toBe("month");
+    expect(timeSavedMetric!.trend).toBe("up");
+
+    const trend = timeSavedMetric!.monthlyTrend;
+    expect(trend).toBeDefined();
+    expect(trend!.length).toBeGreaterThanOrEqual(6);
+
+    const months = trend!.map((point) => point.month);
+    for (const month of months) {
+      expect(month).toMatch(/^2026-(0[1-9]|1[0-2])$/);
+    }
+    expect(months).toEqual([...months].sort());
+
+    for (const point of trend!) {
+      expect(point.value).toBeGreaterThan(50);
+    }
+    for (let i = 1; i < trend!.length; i++) {
+      expect(trend![i].value).toBeGreaterThanOrEqual(trend![i - 1].value);
+    }
+
+    const latest = trend![trend!.length - 1];
+    const prior = trend![trend!.length - 2];
+    expect(latest.value).toBe(timeSavedMetric!.value);
+    const computedChange = ((latest.value - prior.value) / prior.value) * 100;
+    expect(computedChange).toBeCloseTo(timeSavedMetric!.change, 1);
   });
 });
 

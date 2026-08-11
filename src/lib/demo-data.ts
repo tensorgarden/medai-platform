@@ -1274,4 +1274,22 @@ export const metrics: HealthcareMetric[] = [
     ],
     updatedAt: "2026-06-09",
   },
+  {
+    id: "m08",
+    label: "Documentation Time Saved",
+    value: 187,
+    unit: "hours/month",
+    change: 10.7,
+    period: "month",
+    trend: "up",
+    monthlyTrend: [
+      { month: "2026-01", value: 112 },
+      { month: "2026-02", value: 128 },
+      { month: "2026-03", value: 141 },
+      { month: "2026-04", value: 155 },
+      { month: "2026-05", value: 169 },
+      { month: "2026-06", value: 187 },
+    ],
+    updatedAt: "2026-06-09",
+  },
 ];
