@@ -160,12 +160,27 @@ export interface PatientSummaryReleaseReview {
   note: string;
 }
 
+export type ClinicalOmissionNoteCoverage = "missing" | "partial";
+
+export interface ClinicalOmissionWatchItem {
+  transcriptTimestamp: string; // HH:MM:SS
+  transcriptContent: string;
+  noteCoverage: ClinicalOmissionNoteCoverage;
+}
+
+export interface ClinicalOmissionScreening {
+  status: "passed" | "review-required";
+  coverageRate: number; // percentage of material transcript segments represented in the note
+  watchItems: ClinicalOmissionWatchItem[];
+}
+
 export interface AiClinicalSafetyReview {
   riskLevel: "low" | "moderate" | "high";
   clinicianEdited: boolean;
   errorReportStatus: "not-needed" | "queued" | "reported";
   ambientCaptureConsent: AmbientCaptureConsent;
   qualityConcerns: ClinicalNoteQualityConcern[];
+  omissionScreening: ClinicalOmissionScreening;
   criticalFactChecks: ClinicalCriticalFactCheck[];
   sourceAnchors: ClinicalSourceAnchor[];
   escalationPath: ClinicalSafetyEscalationPath;

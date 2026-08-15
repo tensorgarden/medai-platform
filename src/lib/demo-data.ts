@@ -577,7 +577,22 @@ export const clinicalNotes: ClinicalNote[] = [
         audioRetention: "none",
         revocable: true,
       },
-      qualityConcerns: ["unsupported-recommendation", "note-bloat"],
+      qualityConcerns: [
+        "unsupported-recommendation",
+        "note-bloat",
+        "possible-omission",
+      ],
+      omissionScreening: {
+        status: "review-required",
+        coverageRate: 87,
+        watchItems: [
+          {
+            transcriptTimestamp: "00:04:51",
+            transcriptContent: "Using oxygen 2L at night",
+            noteCoverage: "missing",
+          },
+        ],
+      },
       criticalFactChecks: [
         {
           factType: "medication-plan",
@@ -658,6 +673,12 @@ export const clinicalNotes: ClinicalNote[] = [
           note: "Compare the pulmonary recommendation and confirm who stated the CAT score and FEV1 findings.",
         },
         {
+          taskType: "resolve-omission",
+          owner: "clinician",
+          dueBeforeSignoff: true,
+          note: "Restore the transcript's nocturnal oxygen use detail to the note before sign-off; oxygen therapy context cannot be dropped from the COPD plan.",
+        },
+        {
           taskType: "patient-safety-escalation",
           owner: "care-team",
           dueBeforeSignoff: true,
@@ -700,6 +721,17 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["possible-omission"],
+      omissionScreening: {
+        status: "review-required",
+        coverageRate: 91,
+        watchItems: [
+          {
+            transcriptTimestamp: "00:07:12",
+            transcriptContent: "Patient reports good fetal movement",
+            noteCoverage: "missing",
+          },
+        ],
+      },
       criticalFactChecks: [
         {
           factType: "follow-up-action",
@@ -803,6 +835,17 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["unsupported-recommendation"],
+      omissionScreening: {
+        status: "review-required",
+        coverageRate: 96,
+        watchItems: [
+          {
+            transcriptTimestamp: "00:01:38",
+            transcriptContent: "Patient reports increased work stress",
+            noteCoverage: "partial",
+          },
+        ],
+      },
       criticalFactChecks: [
         {
           factType: "medication-plan",
@@ -875,6 +918,12 @@ export const clinicalNotes: ClinicalNote[] = [
           owner: "clinician",
           dueBeforeSignoff: true,
           note: "Validate famotidine addition against medication history and ongoing PPI use before signing.",
+        },
+        {
+          taskType: "resolve-omission",
+          owner: "scribe-reviewer",
+          dueBeforeSignoff: true,
+          note: "Add the work-stress trigger to the anxiety summary so the occupational context behind the GERD escalation is not lost.",
         },
         {
           taskType: "verify-source-evidence",

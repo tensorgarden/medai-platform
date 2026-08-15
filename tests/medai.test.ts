@@ -531,6 +531,71 @@ describe("Clinical Notes", () => {
       );
     }
   });
+
+  it("screens generated notes against transcript coverage for omission gaps", () => {
+    const riskNotes = clinicalNotes.filter((n: ClinicalNote) => n.aiSafetyReview);
+    expect(riskNotes.length).toBeGreaterThanOrEqual(3);
+    const coverageTypes = new Set<string>();
+
+    for (const note of riskNotes) {
+      const screening = note.aiSafetyReview!.omissionScreening;
+      expect(screening.coverageRate).toBeGreaterThanOrEqual(0);
+      expect(screening.coverageRate).toBeLessThanOrEqual(100);
+      expect(["passed", "review-required"]).toContain(screening.status);
+      expect(screening.watchItems.length === 0).toBe(
+        screening.status === "passed"
+      );
+      for (const item of screening.watchItems) {
+        expect(item.transcriptTimestamp).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+        expect(item.transcriptContent.length).toBeGreaterThan(20);
+        expect(["missing", "partial"]).toContain(item.noteCoverage);
+        coverageTypes.add(item.noteCoverage);
+      }
+    }
+
+    expect(coverageTypes).toEqual(new Set(["missing", "partial"]));
+  });
+
+  it("keeps notes with uncovered transcript content in the omission review queue", () => {
+    const notesWithOmissions = clinicalNotes.filter((note: ClinicalNote) =>
+      note.aiSafetyReview?.omissionScreening.watchItems.some(
+        (item) => item.noteCoverage === "missing"
+      )
+    );
+
+    expect(notesWithOmissions.length).toBeGreaterThanOrEqual(1);
+    for (const note of notesWithOmissions) {
+      expect(note.status).toBe("draft");
+      expect(note.aiSafetyReview!.qualityConcerns).toContain("possible-omission");
+      expect(
+        note.aiSafetyReview!.reviewTasks.some(
+          (task) => task.taskType === "resolve-omission"
+        )
+      ).toBe(true);
+    }
+  });
+
+  it("routes partially reflected transcript findings for sign-off completion", () => {
+    const notesWithPartialCoverage = clinicalNotes.filter(
+      (note: ClinicalNote) =>
+        note.aiSafetyReview?.omissionScreening.watchItems.some(
+          (item) => item.noteCoverage === "partial"
+        )
+    );
+
+    expect(notesWithPartialCoverage.length).toBeGreaterThanOrEqual(1);
+    for (const note of notesWithPartialCoverage) {
+      expect(note.status).toBe("draft");
+      expect(
+        note.aiSafetyReview!.omissionScreening.coverageRate
+      ).toBeLessThan(100);
+      expect(
+        note.aiSafetyReview!.reviewTasks.some(
+          (task) => task.taskType === "resolve-omission"
+        )
+      ).toBe(true);
+    }
+  });
 });
 
 // 4. Prescriptions

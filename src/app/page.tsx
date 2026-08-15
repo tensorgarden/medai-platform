@@ -322,6 +322,13 @@ export default function HomePage() {
                       {missingEvidenceChecks} missing evidence
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
+                      Omission screen:{" "}
+                      {review.omissionScreening.watchItems.length > 0
+                        ? `${review.omissionScreening.watchItems.length} transcript finding${review.omissionScreening.watchItems.length === 1 ? "" : "s"} not fully reflected`
+                        : "no uncovered transcript content"}{" "}
+                      · {review.omissionScreening.coverageRate}% coverage
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
                       Medication reconciliation: {" "}
                       {unresolvedMedicationReconciliations.length > 0
                         ? `${unresolvedMedicationReconciliations.length} unresolved · ${visualMedicationChecksPending} visual check${visualMedicationChecksPending === 1 ? "" : "s"} unavailable`
