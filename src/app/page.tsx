@@ -287,6 +287,10 @@ export default function HomePage() {
                     )
                   )
                 );
+                const billingPendingDiagnosisChecks =
+                  review.billingIntegrityReview.newDiagnosisChecks.filter(
+                    (check) => check.documentedSupport === "review-required"
+                  ).length;
 
                 return (
                   <li key={note.id} className="py-3">
@@ -339,6 +343,14 @@ export default function HomePage() {
                       {unresolvedMedicationReconciliations.length > 0
                         ? `${medicationResolutionOwners.join(", ")} · verify ${nextMedicationVerificationSources.join(", ")}`
                         : "no follow-up source required"}
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Billing integrity:{" "}
+                      {review.billingIntegrityReview.status.split("-").join(" ")} · E/M{" "}
+                      {review.billingIntegrityReview.priorEmLevel} to{" "}
+                      {review.billingIntegrityReview.suggestedEmLevel} ({review.billingIntegrityReview.levelShift}) ·{" "}
+                      {billingPendingDiagnosisChecks} diagnosis check{billingPendingDiagnosisChecks === 1 ? "" : "s"} pending · attestation{" "}
+                      {review.billingIntegrityReview.clinicianAttestation}
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
                       Escalation: {review.escalationPath.accountableRole.split("-").join(" ")} by{" "}

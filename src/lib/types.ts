@@ -174,6 +174,32 @@ export interface ClinicalOmissionScreening {
   watchItems: ClinicalOmissionWatchItem[];
 }
 
+export type ClinicalBillingReviewStatus =
+  | "review-required"
+  | "released-for-billing";
+
+export type ClinicalBillingDiagnosisSupport = "supported" | "review-required";
+
+export interface ClinicalBillingDiagnosisCheck {
+  icd10Code: string;
+  icd10Label: string;
+  documentedSupport: ClinicalBillingDiagnosisSupport;
+  note: string;
+}
+
+export interface ClinicalBillingIntegrityReview {
+  status: ClinicalBillingReviewStatus;
+  suggestedEmLevel: string;
+  priorEmLevel: string;
+  levelShift: "stable" | "increased" | "not-applicable";
+  levelJustification: ClinicalBillingDiagnosisSupport;
+  newDiagnosisChecks: ClinicalBillingDiagnosisCheck[];
+  clinicianAttestation: "pending" | "signed";
+  reviewer: "clinician" | "billing-review";
+  auditReference: string;
+  note: string;
+}
+
 export interface AiClinicalSafetyReview {
   riskLevel: "low" | "moderate" | "high";
   clinicianEdited: boolean;
@@ -186,6 +212,7 @@ export interface AiClinicalSafetyReview {
   escalationPath: ClinicalSafetyEscalationPath;
   outcomeMonitor: ClinicalSafetyOutcomeMonitor;
   patientSummaryRelease: PatientSummaryReleaseReview;
+  billingIntegrityReview: ClinicalBillingIntegrityReview;
   reviewTasks: ClinicalSafetyReviewTask[];
   reviewNote: string;
 }

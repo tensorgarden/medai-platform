@@ -582,6 +582,25 @@ export const clinicalNotes: ClinicalNote[] = [
         "note-bloat",
         "possible-omission",
       ],
+      billingIntegrityReview: {
+        status: "review-required",
+        suggestedEmLevel: "99214",
+        priorEmLevel: "99213",
+        levelShift: "increased",
+        levelJustification: "review-required",
+        newDiagnosisChecks: [
+          {
+            icd10Code: "Z82.5",
+            icd10Label: "Family history of chronic lower respiratory disease",
+            documentedSupport: "review-required",
+            note: "The AI draft introduced a family-history diagnosis that is not confirmed in the encounter transcript; confirm it reflects the visit before release to billing.",
+          },
+        ],
+        clinicianAttestation: "pending",
+        reviewer: "billing-review",
+        auditReference: "pre/post AI coding audit 2026-06",
+        note: "Higher documented complexity shifts the suggested E/M level above the clinic's prior pattern; payer scrutiny makes level justification and diagnosis support mandatory before release to billing.",
+      },
       omissionScreening: {
         status: "review-required",
         coverageRate: 87,
@@ -721,6 +740,25 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["possible-omission"],
+      billingIntegrityReview: {
+        status: "review-required",
+        suggestedEmLevel: "99213",
+        priorEmLevel: "99213",
+        levelShift: "stable",
+        levelJustification: "supported",
+        newDiagnosisChecks: [
+          {
+            icd10Code: "D50.9",
+            icd10Label: "Iron deficiency anemia, unspecified",
+            documentedSupport: "supported",
+            note: "The new anemia diagnosis is anchored to the pre-visit hemoglobin 10.8 lab result, so the code matches documented evidence.",
+          },
+        ],
+        clinicianAttestation: "pending",
+        reviewer: "clinician",
+        auditReference: "pre/post AI coding audit 2026-06",
+        note: "The routine prenatal visit keeps the same E/M level as before AI adoption, but release to billing still waits for clinician attestation that the note supports the coded level.",
+      },
       omissionScreening: {
         status: "review-required",
         coverageRate: 91,
@@ -835,6 +873,25 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["unsupported-recommendation"],
+      billingIntegrityReview: {
+        status: "review-required",
+        suggestedEmLevel: "99214",
+        priorEmLevel: "99213",
+        levelShift: "increased",
+        levelJustification: "review-required",
+        newDiagnosisChecks: [
+          {
+            icd10Code: "K21.9",
+            icd10Label: "Gastro-esophageal reflux disease without esophagitis",
+            documentedSupport: "review-required",
+            note: "The new GERD diagnosis drives a higher E/M level while the famotidine/PPI medication discrepancy remains unresolved; confirm both before release to billing.",
+          },
+        ],
+        clinicianAttestation: "pending",
+        reviewer: "billing-review",
+        auditReference: "telehealth coding review 2026-06",
+        note: "Telehealth level escalation is a payer audit target; hold release to billing until the medication discrepancy resolves and the clinician attests the documented complexity.",
+      },
       omissionScreening: {
         status: "review-required",
         coverageRate: 96,

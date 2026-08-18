@@ -23,6 +23,8 @@ This is a portfolio demo repository showcasing modern full-stack healthcare appl
 
 ---
 
+- **Billing Integrity Guardrails** — AI-suggested E/M levels and new diagnosis codes stay held for clinician attestation before billing release
+
 ## Tech Stack
 
 | Layer       | Technology                                 |

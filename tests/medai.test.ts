@@ -596,6 +596,84 @@ describe("Clinical Notes", () => {
       ).toBe(true);
     }
   });
+  it("holds AI-suggested billing levels for clinician attestation", () => {
+    const riskNotes = clinicalNotes.filter((n: ClinicalNote) => n.aiSafetyReview);
+    const shifts = new Set<string>();
+    const diagnosisSupport = new Set<string>();
+
+    for (const note of riskNotes) {
+      const billing = note.aiSafetyReview!.billingIntegrityReview;
+
+      expect(["review-required", "released-for-billing"]).toContain(
+        billing.status
+      );
+      expect(billing.suggestedEmLevel).toMatch(/^9921[2-5]$/);
+      expect(billing.priorEmLevel).toMatch(/^9921[2-5]$/);
+      expect(["stable", "increased", "not-applicable"]).toContain(
+        billing.levelShift
+      );
+      expect(["supported", "review-required"]).toContain(
+        billing.levelJustification
+      );
+      expect(["pending", "signed"]).toContain(billing.clinicianAttestation);
+      expect(["clinician", "billing-review"]).toContain(billing.reviewer);
+      expect(billing.auditReference.length).toBeGreaterThan(10);
+      expect(billing.note.length).toBeGreaterThan(80);
+      shifts.add(billing.levelShift);
+
+      for (const check of billing.newDiagnosisChecks) {
+        expect(check.icd10Code.length).toBeGreaterThanOrEqual(4);
+        expect(check.icd10Label.length).toBeGreaterThan(5);
+        expect(["supported", "review-required"]).toContain(
+          check.documentedSupport
+        );
+        expect(check.note.length).toBeGreaterThan(40);
+        diagnosisSupport.add(check.documentedSupport);
+      }
+
+      if (note.status === "draft") {
+        expect(billing.status).toBe("review-required");
+        expect(billing.clinicianAttestation).toBe("pending");
+      }
+    }
+
+    expect(shifts).toContain("increased");
+    expect(diagnosisSupport).toEqual(
+      new Set(["supported", "review-required"])
+    );
+  });
+
+  it("flags AI-introduced diagnosis codes that lack encounter support", () => {
+    const unsupportedDiagnoses = clinicalNotes.flatMap(
+      (note: ClinicalNote) =>
+        note.aiSafetyReview?.billingIntegrityReview.newDiagnosisChecks
+          .filter((check) => check.documentedSupport === "review-required")
+          .map((check) => ({ note, check })) ?? []
+    );
+
+    expect(unsupportedDiagnoses.length).toBeGreaterThanOrEqual(1);
+    for (const { note, check } of unsupportedDiagnoses) {
+      expect(note.status).toBe("draft");
+      expect(
+        note.aiSafetyReview!.billingIntegrityReview.status
+      ).toBe("review-required");
+      expect(check.icd10Code).toMatch(/^[A-Z]\d{2}/);
+    }
+  });
+
+  it("requires named billing review ownership for shifted E/M levels", () => {
+    const shiftedNotes = clinicalNotes.filter(
+      (note: ClinicalNote) =>
+        note.aiSafetyReview?.billingIntegrityReview.levelShift === "increased"
+    );
+
+    expect(shiftedNotes.length).toBeGreaterThanOrEqual(1);
+    for (const note of shiftedNotes) {
+      const billing = note.aiSafetyReview!.billingIntegrityReview;
+      expect(billing.reviewer).toBe("billing-review");
+      expect(billing.levelJustification).toBe("review-required");
+    }
+  });
 });
 
 // 4. Prescriptions
