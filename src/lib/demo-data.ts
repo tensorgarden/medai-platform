@@ -1398,4 +1398,22 @@ export const metrics: HealthcareMetric[] = [
     ],
     updatedAt: "2026-06-09",
   },
+  {
+    id: "m09",
+    label: "E/M Shift Reviews",
+    value: 2,
+    unit: "notes",
+    change: -33.3,
+    period: "month",
+    trend: "down",
+    monthlyTrend: [
+      { month: "2026-01", value: 4 },
+      { month: "2026-02", value: 4 },
+      { month: "2026-03", value: 3 },
+      { month: "2026-04", value: 3 },
+      { month: "2026-05", value: 3 },
+      { month: "2026-06", value: 2 },
+    ],
+    updatedAt: "2026-06-09",
+  },
 ];

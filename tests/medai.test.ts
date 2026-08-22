@@ -715,8 +715,8 @@ describe("Intake Forms", () => {
 
 // 6. Metrics
 describe("Clinic Metrics", () => {
-  it("should have exactly 8 healthcare metrics", () => {
-    expect(metrics).toHaveLength(8);
+  it("should have exactly 9 healthcare metrics", () => {
+    expect(metrics).toHaveLength(9);
   });
 
   it("active patients metric should be above 2000", () => {
@@ -814,6 +814,28 @@ describe("Clinic Metrics", () => {
     expect(latest.value).toBe(timeSavedMetric!.value);
     const computedChange = ((latest.value - prior.value) / prior.value) * 100;
     expect(computedChange).toBeCloseTo(timeSavedMetric!.change, 1);
+  });
+
+  it("E/M shift surveillance should track monthly coding-intensity reviews", () => {
+    const shiftMetric = metrics.find(
+      (m: HealthcareMetric) => m.label === "E/M Shift Reviews"
+    );
+    expect(shiftMetric).toBeDefined();
+    expect(shiftMetric!.value).toBe(2);
+    expect(shiftMetric!.unit).toBe("notes");
+    expect(shiftMetric!.period).toBe("month");
+    expect(shiftMetric!.trend).toBe("down");
+
+    const trend = shiftMetric!.monthlyTrend;
+    expect(trend).toBeDefined();
+    expect(trend!.length).toBeGreaterThanOrEqual(6);
+
+    const latest = trend![trend!.length - 1];
+    const prior = trend![trend!.length - 2];
+    expect(latest.value).toBe(shiftMetric!.value);
+    expect(latest.value).toBeLessThan(prior.value);
+    const computedChange = ((latest.value - prior.value) / prior.value) * 100;
+    expect(computedChange).toBeCloseTo(shiftMetric!.change, 1);
   });
 });
 
