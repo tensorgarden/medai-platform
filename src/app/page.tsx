@@ -321,6 +321,12 @@ export default function HomePage() {
                         : "no unresolved flags"}
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
+                      Clinical edit focus: {" "}
+                      {review.editReviewFocus
+                        .map((focus) => focus.split("-").join(" "))
+                        .join(" · ")}
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
                       Critical facts: {criticalFactChecks}{" "}
                       {criticalFactChecks === 1 ? "needs" : "need"} source verification ·{" "}
                       {missingEvidenceChecks} missing evidence

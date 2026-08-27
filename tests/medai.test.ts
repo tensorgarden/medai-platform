@@ -197,6 +197,40 @@ describe("Clinical Notes", () => {
     }
   });
 
+  it("surfaces high-value clinical edit categories for targeted review", () => {
+    const riskReviews = clinicalNotes.flatMap((n: ClinicalNote) =>
+      n.aiSafetyReview ? [n.aiSafetyReview] : []
+    );
+    const focusCategories = new Set<string>();
+
+    for (const review of riskReviews) {
+      expect(review.editReviewFocus.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(review.editReviewFocus).size).toBe(
+        review.editReviewFocus.length
+      );
+      for (const focus of review.editReviewFocus) {
+        expect([
+          "orders",
+          "symptoms",
+          "medication-prescriptions",
+          "diagnosis-descriptions",
+          "certainty-language",
+        ]).toContain(focus);
+        focusCategories.add(focus);
+      }
+    }
+
+    expect(focusCategories).toEqual(
+      new Set([
+        "orders",
+        "symptoms",
+        "medication-prescriptions",
+        "diagnosis-descriptions",
+        "certainty-language",
+      ])
+    );
+  });
+
   it("AI safety reviews should carry pre-signoff review tasks", () => {
     const riskReviews = clinicalNotes.flatMap((n: ClinicalNote) =>
       n.aiSafetyReview ? [n.aiSafetyReview] : []

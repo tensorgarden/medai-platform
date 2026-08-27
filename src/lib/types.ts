@@ -56,6 +56,13 @@ export type ClinicalNoteQualityConcern =
   | "unsupported-recommendation"
   | "source-conflict";
 
+export type ClinicalEditReviewFocus =
+  | "orders"
+  | "symptoms"
+  | "medication-prescriptions"
+  | "diagnosis-descriptions"
+  | "certainty-language";
+
 export type ClinicalSafetyReviewTaskType =
   | "verify-source-evidence"
   | "resolve-omission"
@@ -206,6 +213,7 @@ export interface AiClinicalSafetyReview {
   errorReportStatus: "not-needed" | "queued" | "reported";
   ambientCaptureConsent: AmbientCaptureConsent;
   qualityConcerns: ClinicalNoteQualityConcern[];
+  editReviewFocus: ClinicalEditReviewFocus[];
   omissionScreening: ClinicalOmissionScreening;
   criticalFactChecks: ClinicalCriticalFactCheck[];
   sourceAnchors: ClinicalSourceAnchor[];

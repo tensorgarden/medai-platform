@@ -582,6 +582,11 @@ export const clinicalNotes: ClinicalNote[] = [
         "note-bloat",
         "possible-omission",
       ],
+      editReviewFocus: [
+        "medication-prescriptions",
+        "orders",
+        "diagnosis-descriptions",
+      ],
       billingIntegrityReview: {
         status: "review-required",
         suggestedEmLevel: "99214",
@@ -740,6 +745,7 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["possible-omission"],
+      editReviewFocus: ["orders", "symptoms", "certainty-language"],
       billingIntegrityReview: {
         status: "review-required",
         suggestedEmLevel: "99213",
@@ -873,6 +879,11 @@ export const clinicalNotes: ClinicalNote[] = [
         revocable: true,
       },
       qualityConcerns: ["unsupported-recommendation"],
+      editReviewFocus: [
+        "medication-prescriptions",
+        "symptoms",
+        "certainty-language",
+      ],
       billingIntegrityReview: {
         status: "review-required",
         suggestedEmLevel: "99214",
