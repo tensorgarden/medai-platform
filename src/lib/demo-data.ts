@@ -778,6 +778,26 @@ export const clinicalNotes: ClinicalNote[] = [
       },
       criticalFactChecks: [
         {
+          factType: "medication-plan",
+          claim: "Continue ferrous sulfate 325mg once daily for iron-deficiency anemia.",
+          sourceAnchorIndexes: [1, 2],
+          verificationStatus: "verified",
+          reviewer: "clinician",
+          medicationReconciliation: {
+            status: "matched",
+            comparedSources: [
+              "patient-report",
+              "ehr-medication-list",
+              "medication-container",
+            ],
+            visualVerification: "confirmed",
+            resolutionOwner: "clinician",
+            nextVerificationSource: "pharmacy-record",
+            note:
+              "Patient report, the active EHR medication list, and the captured container label agree on ferrous sulfate 325mg once daily; retain pharmacy verification if the regimen changes.",
+          },
+        },
+        {
           factType: "follow-up-action",
           claim: "Schedule glucose tolerance testing at the next prenatal visit.",
           sourceAnchorIndexes: [],
@@ -802,6 +822,12 @@ export const clinicalNotes: ClinicalNote[] = [
           sourceType: "lab-result",
           timestamp: "pre-visit labs",
           snippet: "Hemoglobin 10.8 supports iron-deficiency follow-up",
+        },
+        {
+          sourceType: "medication-container",
+          timestamp: "00:06:21",
+          snippet:
+            "Captured container label shows ferrous sulfate 325mg tablets, once daily",
         },
       ],
       escalationPath: {

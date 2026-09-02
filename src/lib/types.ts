@@ -227,7 +227,8 @@ export interface AiClinicalSafetyReview {
 
 export type ClinicalSourceAnchor =
   | ClinicalTranscriptSourceAnchor
-  | ClinicalStructuredSourceAnchor;
+  | ClinicalStructuredSourceAnchor
+  | ClinicalMedicationContainerSourceAnchor;
 
 export interface ClinicalTranscriptSourceAnchor {
   sourceType: "transcript";
@@ -239,6 +240,12 @@ export interface ClinicalTranscriptSourceAnchor {
 
 export interface ClinicalStructuredSourceAnchor {
   sourceType: "lab-result" | "vitals";
+  timestamp: string;
+  snippet: string;
+}
+
+export interface ClinicalMedicationContainerSourceAnchor {
+  sourceType: "medication-container";
   timestamp: string;
   snippet: string;
 }

@@ -257,18 +257,32 @@ export default function HomePage() {
                 const missingEvidenceChecks = review.criticalFactChecks.filter(
                   (check) => check.verificationStatus === "missing-evidence"
                 ).length;
+                const medicationPlans = review.criticalFactChecks.filter(
+                  (check): check is ClinicalMedicationFactCheck =>
+                    check.factType === "medication-plan"
+                );
                 const unresolvedMedicationReconciliations =
-                  review.criticalFactChecks.filter(
-                    (check): check is ClinicalMedicationFactCheck =>
-                      check.factType === "medication-plan" &&
-                      check.medicationReconciliation.status !== "matched"
+                  medicationPlans.filter(
+                    (check) => check.medicationReconciliation.status !== "matched"
                   );
-                const visualMedicationChecksPending =
-                  unresolvedMedicationReconciliations.filter(
-                    (check) =>
-                      check.medicationReconciliation.visualVerification ===
-                      "not-available"
-                  ).length;
+                const visualMedicationChecksPending = medicationPlans.filter(
+                  (check) =>
+                    check.medicationReconciliation.visualVerification ===
+                    "not-available"
+                ).length;
+                const visualMedicationChecksConfirmed = medicationPlans.filter(
+                  (check) =>
+                    check.medicationReconciliation.visualVerification === "confirmed"
+                ).length;
+                const medicationEvidenceSources = Array.from(
+                  new Set(
+                    medicationPlans.flatMap((check) =>
+                      check.medicationReconciliation.comparedSources.map((source) =>
+                        source.split("-").join(" ")
+                      )
+                    )
+                  )
+                );
                 const medicationResolutionOwners = Array.from(
                   new Set(
                     unresolvedMedicationReconciliations.map((check) =>
@@ -343,6 +357,12 @@ export default function HomePage() {
                       {unresolvedMedicationReconciliations.length > 0
                         ? `${unresolvedMedicationReconciliations.length} unresolved · ${visualMedicationChecksPending} visual check${visualMedicationChecksPending === 1 ? "" : "s"} unavailable`
                         : "no unresolved medication flags"}
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Medication evidence: {" "}
+                      {medicationPlans.length > 0
+                        ? `${medicationEvidenceSources.join(", ")} · ${visualMedicationChecksConfirmed} visual check${visualMedicationChecksConfirmed === 1 ? "" : "s"} confirmed · ${visualMedicationChecksPending} unavailable`
+                        : "no medication plan claims"}
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
                       Medication resolution: {" "}

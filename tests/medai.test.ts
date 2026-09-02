@@ -137,7 +137,7 @@ describe("Clinical Notes", () => {
 
     for (const review of riskReviews) {
       for (const anchor of review.sourceAnchors) {
-        expect(["transcript", "lab-result", "vitals"]).toContain(anchor.sourceType);
+        expect(["transcript", "lab-result", "vitals", "medication-container"]).toContain(anchor.sourceType);
         expect(anchor.timestamp.length).toBeGreaterThanOrEqual(5);
         expect(anchor.snippet.length).toBeGreaterThan(20);
         if (anchor.sourceType === "transcript") {
@@ -390,7 +390,38 @@ describe("Clinical Notes", () => {
       statuses.add(reconciliation.status);
     }
 
-    expect(statuses).toEqual(new Set(["review-required", "discrepancy"]));
+    expect(statuses).toEqual(new Set(["matched", "review-required", "discrepancy"]));
+  });
+
+  it("links confirmed medication reconciliation to captured container evidence", () => {
+    const visualMedicationPlans = clinicalNotes.flatMap((note: ClinicalNote) =>
+      note.aiSafetyReview?.criticalFactChecks
+        .filter(
+          (check): check is ClinicalMedicationFactCheck =>
+            check.factType === "medication-plan" &&
+            check.medicationReconciliation.visualVerification === "confirmed"
+        )
+        .map((check) => ({ note, check })) ?? []
+    );
+
+    expect(visualMedicationPlans.length).toBeGreaterThanOrEqual(1);
+    for (const { note, check } of visualMedicationPlans) {
+      const review = note.aiSafetyReview!;
+      const linkedAnchors = check.sourceAnchorIndexes.map(
+        (index) => review.sourceAnchors[index]
+      );
+
+      expect(note.status).toBe("draft");
+      expect(check.medicationReconciliation.status).toBe("matched");
+      expect(check.medicationReconciliation.comparedSources).toContain(
+        "medication-container"
+      );
+      expect(
+        linkedAnchors.some(
+          (anchor) => anchor?.sourceType === "medication-container"
+        )
+      ).toBe(true);
+    }
   });
 
   it("keeps unresolved medication reconciliation before sign-off", () => {
