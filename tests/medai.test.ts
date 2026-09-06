@@ -780,8 +780,24 @@ describe("Intake Forms", () => {
 
 // 6. Metrics
 describe("Clinic Metrics", () => {
-  it("should have exactly 9 healthcare metrics", () => {
-    expect(metrics).toHaveLength(9);
+  it("should have exactly 10 healthcare metrics", () => {
+    expect(metrics).toHaveLength(10);
+  });
+
+  it("AI draft hold metric should reflect unsigned notes awaiting clinician review", () => {
+    const reviewMetric = metrics.find(
+      (metric: HealthcareMetric) => metric.label === "AI Drafts Held for Review"
+    );
+    const unsignedNotes = clinicalNotes.filter(
+      (note: ClinicalNote) => note.status === "draft"
+    );
+
+    expect(reviewMetric).toBeDefined();
+    expect(reviewMetric!.value).toBe(unsignedNotes.length);
+    expect(reviewMetric!.unit).toBe("notes");
+    expect(reviewMetric!.period).toBe("month");
+    expect(reviewMetric!.trend).toBe("stable");
+    expect(reviewMetric!.change).toBe(0);
   });
 
   it("active patients metric should be above 2000", () => {

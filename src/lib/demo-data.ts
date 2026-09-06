@@ -1453,4 +1453,14 @@ export const metrics: HealthcareMetric[] = [
     ],
     updatedAt: "2026-06-09",
   },
+  {
+    id: "m10",
+    label: "AI Drafts Held for Review",
+    value: 3,
+    unit: "notes",
+    change: 0,
+    period: "month",
+    trend: "stable",
+    updatedAt: "2026-06-09",
+  },
 ];
