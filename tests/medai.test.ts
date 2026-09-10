@@ -780,8 +780,8 @@ describe("Intake Forms", () => {
 
 // 6. Metrics
 describe("Clinic Metrics", () => {
-  it("should have exactly 10 healthcare metrics", () => {
-    expect(metrics).toHaveLength(10);
+  it("should have exactly 11 healthcare metrics", () => {
+    expect(metrics).toHaveLength(11);
   });
 
   it("AI draft hold metric should reflect unsigned notes awaiting clinician review", () => {
@@ -917,6 +917,30 @@ describe("Clinic Metrics", () => {
     expect(latest.value).toBeLessThan(prior.value);
     const computedChange = ((latest.value - prior.value) / prior.value) * 100;
     expect(computedChange).toBeCloseTo(shiftMetric!.change, 1);
+  });
+
+  it("medication reconciliation exceptions should track unresolved plan checks", () => {
+    const reconciliationMetric = metrics.find(
+      (metric: HealthcareMetric) =>
+        metric.label === "Medication Reconciliation Exceptions"
+    );
+    const unresolvedChecks = clinicalNotes.flatMap((note: ClinicalNote) =>
+      note.aiSafetyReview?.criticalFactChecks.filter(
+        (check) =>
+          check.factType === "medication-plan" &&
+          check.medicationReconciliation.status !== "matched"
+      ) ?? []
+    );
+
+    expect(reconciliationMetric).toBeDefined();
+    expect(reconciliationMetric!.value).toBe(unresolvedChecks.length);
+    expect(reconciliationMetric!.unit).toBe("checks");
+    expect(reconciliationMetric!.period).toBe("month");
+    expect(reconciliationMetric!.trend).toBe("down");
+    expect(reconciliationMetric!.monthlyTrend).toBeDefined();
+    expect(reconciliationMetric!.monthlyTrend!.at(-1)?.value).toBe(
+      reconciliationMetric!.value
+    );
   });
 });
 

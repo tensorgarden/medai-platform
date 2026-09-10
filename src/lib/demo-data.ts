@@ -1463,4 +1463,22 @@ export const metrics: HealthcareMetric[] = [
     trend: "stable",
     updatedAt: "2026-06-09",
   },
+  {
+    id: "m11",
+    label: "Medication Reconciliation Exceptions",
+    value: 2,
+    unit: "checks",
+    change: -33.3,
+    period: "month",
+    trend: "down",
+    monthlyTrend: [
+      { month: "2026-01", value: 5 },
+      { month: "2026-02", value: 4 },
+      { month: "2026-03", value: 4 },
+      { month: "2026-04", value: 3 },
+      { month: "2026-05", value: 3 },
+      { month: "2026-06", value: 2 },
+    ],
+    updatedAt: "2026-06-09",
+  },
 ];
