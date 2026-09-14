@@ -488,6 +488,52 @@ describe("Clinical Notes", () => {
     );
   });
 
+  it("requires unresolved medication plans to name a new verification source", () => {
+    const medicationPlans = clinicalNotes.flatMap((note: ClinicalNote) =>
+      note.aiSafetyReview?.criticalFactChecks
+        .filter((check): check is ClinicalMedicationFactCheck =>
+          check.factType === "medication-plan"
+        )
+        .map((check) => check.medicationReconciliation) ?? []
+    );
+
+    expect(medicationPlans.length).toBeGreaterThanOrEqual(2);
+    for (const reconciliation of medicationPlans) {
+      expect(reconciliation.comparedSources).toContain("patient-report");
+      expect(reconciliation.comparedSources).toContain("ehr-medication-list");
+      if (reconciliation.status !== "matched") {
+        expect(reconciliation.comparedSources).not.toContain(
+          reconciliation.nextVerificationSource
+        );
+      }
+    }
+  });
+
+  it("keeps source disagreements blocked from clinician sign-off", () => {
+    const discrepancyPlans = clinicalNotes.flatMap((note: ClinicalNote) =>
+      note.aiSafetyReview?.criticalFactChecks
+        .filter((check): check is ClinicalMedicationFactCheck =>
+          check.factType === "medication-plan" &&
+          check.medicationReconciliation.status === "discrepancy"
+        )
+        .map((check) => ({ note, check })) ?? []
+    );
+
+    expect(discrepancyPlans.length).toBeGreaterThanOrEqual(1);
+    for (const { note, check } of discrepancyPlans) {
+      expect(note.status).toBe("draft");
+      expect(check.verificationStatus).toBe("review-required");
+      expect(check.medicationReconciliation.visualVerification).toBe(
+        "not-available"
+      );
+      expect(
+        note.aiSafetyReview!.reviewTasks.some(
+          (task) => task.taskType === "confirm-medication-change"
+        )
+      ).toBe(true);
+    }
+  });
+
   it("keeps unresolved medication and follow-up claims before sign-off", () => {
     const unresolvedClaims = clinicalNotes.flatMap((note: ClinicalNote) =>
       note.aiSafetyReview?.criticalFactChecks
